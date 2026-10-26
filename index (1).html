@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Sunset Tacos Chatbot Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #fdf3e7;
+        --bg-deep: #fbe7d3;
+        --surface: #ffffff;
+        --surface-soft: #fff8f0;
+        --ink: #2b1a12;
+        --ink-soft: #6b4a38;
+        --ink-faint: #9a7460;
+        --line: #f0dcc8;
+        --brand: #d94f1e;
+        --brand-deep: #b23a12;
+        --brand-soft: #fdeee2;
+        --accent: #e8a020;
+        --accent-deep: #b97a0d;
+        --user-bubble: #d94f1e;
+        --user-ink: #ffffff;
+        --bot-bubble: #fff3e6;
+        --bot-ink: #332016;
+        --chip-bg: #ffffff;
+        --chip-border: #eec9a8;
+        --chip-ink: #a03c14;
+        --chip-hover-bg: #fdeee2;
+        --shadow: 0 24px 60px -18px rgba(146, 64, 18, 0.35), 0 4px 14px rgba(146, 64, 18, 0.12);
+        --header-grad: linear-gradient(120deg, #b23a12 0%, #d94f1e 45%, #e8841e 100%);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1c110b;
+          --bg-deep: #150c07;
+          --surface: #2a1a11;
+          --surface-soft: #241610;
+          --ink: #f7e8da;
+          --ink-soft: #d9b49c;
+          --ink-faint: #a97f66;
+          --line: #43291a;
+          --brand: #f0703a;
+          --brand-deep: #f0703a;
+          --brand-soft: #3a2113;
+          --accent: #f2b544;
+          --accent-deep: #f2b544;
+          --user-bubble: #c94a1c;
+          --user-ink: #ffffff;
+          --bot-bubble: #3a2113;
+          --bot-ink: #f7e8da;
+          --chip-bg: #2a1a11;
+          --chip-border: #5c3a24;
+          --chip-ink: #f5a06b;
+          --chip-hover-bg: #3a2113;
+          --shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.7), 0 4px 14px rgba(0, 0, 0, 0.4);
+          --header-grad: linear-gradient(120deg, #8f2f0e 0%, #c2481a 50%, #d97a1e 100%);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      body { min-height: 100dvh; }
+      body {
+        margin: 0;
+        font-family: "Public Sans", system-ui, -apple-system, sans-serif;
+        background:
+          radial-gradient(900px 480px at 85% -10%, rgba(232, 160, 32, 0.22), transparent 60%),
+          radial-gradient(700px 420px at -10% 110%, rgba(217, 79, 30, 0.16), transparent 60%),
+          linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px 16px 28px;
+      }
+
+      .page {
+        width: 100%;
+        max-width: 760px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      /* ---------- Intro ---------- */
+      .intro { text-align: center; padding: 6px 8px 0; }
+      .intro h1 {
+        font-family: "Bitter", Georgia, serif;
+        font-weight: 800;
+        font-size: clamp(1.7rem, 4.5vw, 2.4rem);
+        line-height: 1.12;
+        margin: 0 0 8px;
+        letter-spacing: -0.01em;
+      }
+      .intro h1 .brand-word { color: var(--brand); }
+      .intro p {
+        margin: 0 auto;
+        max-width: 52ch;
+        color: var(--ink-soft);
+        font-size: 0.98rem;
+        line-height: 1.55;
+      }
+      .demo-note {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 12px;
+        padding: 5px 12px;
+        border: 1px dashed var(--chip-border);
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--chip-ink);
+        background: var(--surface-soft);
+      }
+      .demo-note svg { flex: none; }
+
+      /* ---------- Chat card ---------- */
+      .chat-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .chat-header, .quick, .composer { flex: none; }
+
+      .chat-header {
+        background: var(--header-grad);
+        color: #fff;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+      .avatar {
+        width: 46px; height: 46px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.18);
+        border: 2px solid rgba(255, 255, 255, 0.45);
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+      .chat-header .who { min-width: 0; }
+      .chat-header .name {
+        font-family: "Bitter", Georgia, serif;
+        font-weight: 700;
+        font-size: 1.08rem;
+        line-height: 1.2;
+      }
+      .chat-header .status {
+        font-size: 0.8rem;
+        opacity: 0.92;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 2px;
+      }
+      .status .dot {
+        width: 8px; height: 8px; border-radius: 50%;
+        background: #7ee2a0;
+        box-shadow: 0 0 0 3px rgba(126, 226, 160, 0.25);
+        flex: none;
+      }
+      .chat-header .tag {
+        margin-left: auto;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: rgba(0, 0, 0, 0.22);
+        padding: 4px 9px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      /* ---------- Messages ---------- */
+      .messages {
+        height: 46vh;
+        min-height: 320px;
+        max-height: 520px;
+        overflow-y: auto;
+        padding: 20px 18px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        scroll-behavior: smooth;
+      }
+      .row { display: flex; gap: 9px; max-width: 88%; }
+      .row.bot { align-self: flex-start; }
+      .row.user { align-self: flex-end; flex-direction: row-reverse; }
+      .row .mini-avatar {
+        width: 30px; height: 30px; border-radius: 50%;
+        background: var(--brand-soft);
+        border: 1px solid var(--line);
+        display: grid; place-items: center;
+        flex: none;
+        margin-top: 2px;
+      }
+      .bubble {
+        padding: 11px 14px;
+        border-radius: 16px;
+        font-size: 0.94rem;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+      }
+      .row.bot .bubble {
+        background: var(--bot-bubble);
+        color: var(--bot-ink);
+        border-bottom-left-radius: 5px;
+      }
+      .row.user .bubble {
+        background: var(--user-bubble);
+        color: var(--user-ink);
+        border-bottom-right-radius: 5px;
+      }
+      .bubble p { margin: 0 0 8px; }
+      .bubble p:last-child { margin-bottom: 0; }
+      .bubble ul { margin: 4px 0 8px; padding-left: 18px; }
+      .bubble ul:last-child { margin-bottom: 0; }
+      .bubble li { margin: 2px 0; }
+      .bubble strong { font-weight: 700; }
+      .bubble a { color: var(--brand-deep); font-weight: 600; }
+      .row.user .bubble a { color: #ffe3c2; }
+
+      .bubble.pop { animation: pop 0.22s ease-out; }
+      @keyframes pop {
+        from { opacity: 0; transform: translateY(6px) scale(0.98); }
+        to { opacity: 1; transform: none; }
+      }
+
+      /* Typing indicator */
+      .typing { display: inline-flex; gap: 5px; align-items: center; padding: 14px 16px; }
+      .typing span {
+        width: 8px; height: 8px; border-radius: 50%;
+        background: var(--ink-faint);
+        animation: bounce 1.1s infinite ease-in-out;
+      }
+      .typing span:nth-child(2) { animation-delay: 0.15s; }
+      .typing span:nth-child(3) { animation-delay: 0.3s; }
+      @keyframes bounce {
+        0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+        30% { transform: translateY(-5px); opacity: 1; }
+      }
+
+      /* ---------- Quick replies ---------- */
+      .quick {
+        padding: 10px 18px 4px;
+        border-top: 1px solid var(--line);
+        background: var(--surface-soft);
+      }
+      .quick-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        margin: 2px 0 8px;
+      }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 10px; }
+      .chip {
+        font: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--chip-ink);
+        background: var(--chip-bg);
+        border: 1.5px solid var(--chip-border);
+        border-radius: 999px;
+        padding: 7px 13px;
+        cursor: pointer;
+        transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+      }
+      .chip:hover { background: var(--chip-hover-bg); transform: translateY(-1px); }
+      .chip:active { transform: translateY(0); }
+      .chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+      /* ---------- Composer ---------- */
+      .composer {
+        display: flex;
+        gap: 10px;
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--line);
+        background: var(--surface);
+      }
+      .composer input {
+        flex: 1;
+        min-width: 0;
+        font: inherit;
+        font-size: 0.95rem;
+        color: var(--ink);
+        background: var(--surface-soft);
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
+        padding: 11px 16px;
+        outline: none;
+        transition: border-color 0.15s ease;
+      }
+      .composer input::placeholder { color: var(--ink-faint); }
+      .composer input:focus { border-color: var(--brand); }
+      .send-btn {
+        font: inherit;
+        font-weight: 700;
+        font-size: 0.92rem;
+        color: #fff;
+        background: var(--brand);
+        border: none;
+        border-radius: 999px;
+        padding: 11px 20px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: background 0.15s ease, transform 0.1s ease;
+        flex: none;
+      }
+      .send-btn:hover { background: var(--brand-deep); }
+      .send-btn:active { transform: scale(0.97); }
+      .send-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+      /* ---------- Footer topics ---------- */
+      .topics { text-align: center; }
+      .topics p {
+        margin: 0;
+        font-size: 0.82rem;
+        color: var(--ink-faint);
+        line-height: 1.6;
+      }
+      .topics strong { color: var(--ink-soft); font-weight: 600; }
+
+      @media (max-width: 560px) {
+        body { padding: 14px 10px 20px; }
+        .messages { height: 42vh; min-height: 300px; max-height: 520px; padding: 16px 12px 6px; }
+        .row { max-width: 94%; }
+        .chat-header .tag { display: none; }
+        .send-btn { padding: 11px 15px; }
+        .send-btn .send-label { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bubble.pop, .typing span { animation: none; }
+        .messages { scroll-behavior: auto; }
+        .chip, .send-btn { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="intro">
+        <h1>Meet Sol, the <span class="brand-word">Sunset Tacos</span> assistant</h1>
+        <p>Ask about hours, the menu, prices, dietary options, delivery, catering, and more — Sol answers instantly, right here in your browser. Try a quick question below or type your own.</p>
+        <span class="demo-note">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg>
+          Fictional demo — portfolio sample. Sunset Tacos isn't a real restaurant.
+        </span>
+      </header>
+
+      <section class="chat-card" aria-label="Sunset Tacos chat">
+        <div class="chat-header">
+          <div class="avatar" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 15.5a8.5 8.5 0 0 1 17 0Z" fill="rgba(255,255,255,0.25)"/><path d="M6 15.5c.8-1.6 2-2.4 3.2-2.2M11 13.2c.9-1.3 2.2-1.9 3.4-1.5M16 12.6c1.2-.2 2.3.5 3 1.9"/><path d="M2.5 19h19"/></svg>
+          </div>
+          <div class="who">
+            <div class="name">Sol · Sunset Tacos</div>
+            <div class="status"><span class="dot"></span> Online — replies instantly</div>
+          </div>
+          <span class="tag">Demo bot</span>
+        </div>
+
+        <div class="messages" id="messages" aria-live="polite" aria-label="Conversation"></div>
+
+        <div class="quick" id="quick">
+          <p class="quick-label">Quick questions</p>
+          <div class="chips" id="chips"></div>
+        </div>
+
+        <form class="composer" id="composer" autocomplete="off">
+          <input id="input" type="text" placeholder="Ask about hours, menu, prices…" aria-label="Type your question" maxlength="300" />
+          <button class="send-btn" type="submit" aria-label="Send message">
+            <span class="send-label">Send</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
+          </button>
+        </form>
+      </section>
+
+      <footer class="topics">
+        <p><strong>Sol can help with:</strong> hours · location · menu · prices · vegetarian &amp; vegan · delivery &amp; takeout · catering · reservations · gluten-free · contact</p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var messagesEl = document.getElementById("messages");
+        var chipsEl = document.getElementById("chips");
+        var form = document.getElementById("composer");
+        var input = document.getElementById("input");
+
+        /* ---------------- Knowledge base ---------------- */
+        var ANSWERS = {
+          hours: "<p>We're open <strong>seven days a week</strong>:</p><ul><li><strong>Mon–Thu:</strong> 11:00 AM – 10:00 PM</li><li><strong>Fri–Sat:</strong> 11:00 AM – 12:00 AM (late-night tacos!)</li><li><strong>Sun:</strong> 11:00 AM – 9:00 PM</li></ul><p>The kitchen takes its last orders 30 minutes before close. Happy hour runs Mon–Fri, 3–6 PM.</p>",
+          location: "<p>You'll find us at <strong>421 Palm Avenue, San Diego, CA 92103</strong> — right on the corner of Palm &amp; 5th, two blocks from the waterfront.</p><p>There's free parking behind the building after 5 PM, and the Palm Ave trolley stop is a 3-minute walk away.</p>",
+          menu: "<p>Here are the crowd favorites:</p><ul><li><strong>Baja Fish Taco</strong> — crispy battered cod, chipotle crema, cabbage slaw</li><li><strong>Sunset Al Pastor</strong> — marinated pork, grilled pineapple, cilantro, onion</li><li><strong>Carne Asada Taco</strong> — flame-grilled steak, salsa verde, guacamole</li><li><strong>Birria Tacos</strong> — slow-braised beef with a rich consommé for dipping</li><li><strong>Cauliflower Al Pastor (vegan)</strong> — our most-loved plant-based taco</li></ul><p>Plus burritos, quesadillas, elote street corn, and churros with chocolate sauce for dessert. Want prices or vegetarian picks? Just ask!</p>",
+          prices: "<p>Good news — great tacos don't need a big budget:</p><ul><li><strong>Street tacos:</strong> $3.75 – $5.50 each</li><li><strong>Burritos:</strong> $11 – $14.50</li><li><strong>Quesadillas:</strong> $9 – $12</li><li><strong>Birria plate (3 tacos + consommé):</strong> $16</li><li><strong>Sides:</strong> $4 – $7 · <strong>Churros:</strong> $6</li></ul><p><strong>Taco Tuesday:</strong> classic street tacos are $2.50 all day. Happy hour (Mon–Fri, 3–6 PM) takes 20% off appetizers and drinks.</p>",
+          vegetarian: "<p>Plenty of plant-based love here — about a third of our menu is vegetarian or vegan:</p><ul><li><strong>Cauliflower Al Pastor</strong> (vegan)</li><li><strong>Jackfruit Carnitas</strong> (vegan)</li><li><strong>Black Bean &amp; Roasted Corn</strong> (vegan)</li><li><strong>Grilled Veggie &amp; Queso</strong> (vegetarian)</li><li><strong>Mushroom Birria-style</strong> (vegetarian, vegan on request)</li></ul><p>Vegan dishes use cashew crema and dairy-free cheese, and plant-based items are cooked on a separate grill section. Just tell us \"make it vegan\" and we'll swap in the good stuff.</p>",
+          delivery: "<p>You've got options:</p><ul><li><strong>Takeout:</strong> order ahead by phone at (619) 555-0142 — ready in about 15 minutes</li><li><strong>Delivery:</strong> we deliver within a 5-mile radius for orders over $15 (a $2.99 delivery fee applies)</li><li><strong>Apps:</strong> find us on DoorDash, Uber Eats, and Grubhub</li></ul><p>Delivery hours match our opening hours, and we stop taking delivery orders 45 minutes before close.</p>",
+          catering: "<p>We'd love to feed your event! Our catering menu includes taco bars, burrito boxes, and full fiesta spreads for <strong>10 to 300 guests</strong>.</p><ul><li><strong>Taco bar:</strong> from $13.99 per person</li><li><strong>Full-service with staff &amp; setup:</strong> from $19.99 per person</li></ul><p>We ask for at least <strong>48 hours' notice</strong>. Email <strong>catering@sunsettacos.example</strong> or call (619) 555-0142 and we'll build you a quote.</p>",
+          reservations: "<p>We happily take reservations for parties of <strong>6 or more</strong> — smaller groups are seated first-come, first-served, and the wait is rarely over 15 minutes.</p><p>To book, call us at <strong>(619) 555-0142</strong>. Our patio seats 40 and is our most-requested spot for birthdays and group dinners, so weekend evenings fill up fast!</p>",
+          glutenfree: "<p>Yes — lots of gluten-free choices:</p><ul><li>All of our <strong>corn tortillas are 100% gluten-free</strong> (flour is available on request)</li><li>Most tacos, bowls, and the birria plate can be made gluten-free</li><li>We use separate prep surfaces and change gloves for allergy orders</li></ul><p>Just let your server — or us, here — know it's an allergy rather than a preference, and the kitchen will take extra care.</p>",
+          contact: "<p>Here's how to reach the (fictional!) Sunset Tacos team:</p><ul><li><strong>Phone:</strong> (619) 555-0142</li><li><strong>Email:</strong> hola@sunsettacos.example</li><li><strong>Catering:</strong> catering@sunsettacos.example</li><li><strong>Address:</strong> 421 Palm Avenue, San Diego, CA 92103</li></ul><p>We usually reply to emails within one business day.</p>"
+        };
+
+        var FALLBACKS = [
+          "<p>Hmm, I want to make sure I get that right! I can help with <strong>hours, location, the menu, prices, vegetarian &amp; vegan options, delivery &amp; takeout, catering, reservations, gluten-free options, and contact details</strong>. Try one of the quick questions below — or rephrase and I'll take another swing at it.</p>",
+          "<p>That one's a little outside my taco expertise. I'm best at questions about <strong>hours, the menu, prices, dietary options, delivery, catering, and reservations</strong>. Tap a quick question below to see what I know!</p>"
+        ];
+        var fallbackIdx = 0;
+
+        var GREETING = "<p>Hey there, welcome to <strong>Sunset Tacos</strong>! I'm Sol, your virtual host. I can share our hours, menu, prices, dietary options, delivery info, and more.</p><p>What can I help you with today?</p>";
+
+        /* ---------------- Keyword matching ---------------- */
+        var TOPICS = [
+          { key: "hours",       words: ["hour", "open", "close", "closing", "when", "time", "schedule", "late", "early"] },
+          { key: "location",    words: ["where", "location", "address", "directions", "find you", "park", "parking", "located", "map", "get there", "neighborhood"] },
+          { key: "menu",        words: ["menu", "eat", "food", "dish", "recommend", "popular", "best", "special", "serve", "offer", "hungry", "taco", "burrito", "quesadilla", "dessert", "drink"] },
+          { key: "prices",      words: ["price", "cost", "much", "cheap", "expensive", "deal", "discount", "taco tuesday", "happy hour", "afford", "$"] },
+          { key: "vegetarian",  words: ["vegetarian", "vegan", "plant", "meatless", "no meat", "veggie", "tofu", "jackfruit", "dairy free", "dairy-free"] },
+          { key: "delivery",    words: ["deliver", "delivery", "takeout", "take out", "pickup", "pick up", "to go", "order online", "doordash", "uber eats", "grubhub", "carryout"] },
+          { key: "catering",    words: ["cater", "event", "party", "wedding", "birthday", "group", "office", "bulk", "feed"] },
+          { key: "reservations",words: ["reserv", "book", "table", "seat", "waitlist", "wait"] },
+          { key: "glutenfree",  words: ["gluten", "celiac", "allergy", "allergic", "wheat", "allerg"] },
+          { key: "contact",     words: ["contact", "phone", "call", "email", "number", "reach", "talk to", "human", "manager"] }
+        ];
+
+        var SMALL_TALK = [
+          { words: ["hello", "hi", "hey", "hola", "howdy", "good morning", "good afternoon", "good evening"],
+            reply: "<p>¡Hola! Great to see you. Hungry? I can walk you through the menu, or help with hours, prices, delivery — you name it.</p>" },
+          { words: ["thank", "thanks", "great", "awesome", "perfect", "cool", "nice"],
+            reply: "<p>You got it — happy to help! Anything else? I can share directions, catering info, or today's deals.</p>" },
+          { words: ["bye", "goodbye", "see you", "later"],
+            reply: "<p>¡Hasta luego! Thanks for stopping by Sunset Tacos. Hope to see you at golden hour — the patio at sunset is something special.</p>" },
+          { words: ["who are you", "your name", "are you real", "are you a robot", "are you a bot", "human"],
+            reply: "<p>I'm Sol, the Sunset Tacos demo assistant — a friendly little chatbot built as a portfolio sample. There's no real restaurant (or real kitchen!) behind me, but I do know our fictional menu inside and out.</p>" }
+        ];
+
+        function normalize(text) {
+          return " " + text.toLowerCase().replace(/[^a-z0-9$\s]/g, " ").replace(/\s+/g, " ") + " ";
+        }
+
+        function matchTopic(text) {
+          var hay = normalize(text);
+          var best = null, bestScore = 0;
+          for (var i = 0; i < TOPICS.length; i++) {
+            var score = 0;
+            for (var j = 0; j < TOPICS[i].words.length; j++) {
+              var w = TOPICS[i].words[j];
+              if (hay.indexOf(" " + w + " ") !== -1 || hay.indexOf(" " + w) !== -1 && w.length > 3) score += w.length >= 5 ? 2 : 1;
+            }
+            if (score > bestScore) { bestScore = score; best = TOPICS[i].key; }
+          }
+          return bestScore > 0 ? best : null;
+        }
+
+        function botReplyFor(text) {
+          var hay = normalize(text);
+          for (var i = 0; i < SMALL_TALK.length; i++) {
+            for (var j = 0; j < SMALL_TALK[i].words.length; j++) {
+              if (hay.indexOf(" " + SMALL_TALK[i].words[j] + " ") !== -1 || hay.indexOf(" " + SMALL_TALK[i].words[j]) !== -1) {
+                // A greeting that also asks a real question should answer the question.
+                var topic = matchTopic(text);
+                if (topic && SMALL_TALK[i].words[j].length <= 3 && ["hi", "hey", "hello"].indexOf(SMALL_TALK[i].words[j]) !== -1) break;
+                return SMALL_TALK[i].reply;
+              }
+            }
+          }
+          var topicKey = matchTopic(text);
+          if (topicKey) return ANSWERS[topicKey];
+          var fb = FALLBACKS[fallbackIdx % FALLBACKS.length];
+          fallbackIdx++;
+          return fb;
+        }
+
+        /* ---------------- Rendering ---------------- */
+        var SUN_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d94f1e" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="#e8a020" stroke="#d94f1e"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg>';
+
+        function scrollToBottom() {
+          requestAnimationFrame(function () {
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+          });
+        }
+
+        function addMessage(sender, html) {
+          var row = document.createElement("div");
+          row.className = "row " + sender;
+          if (sender === "bot") {
+            var av = document.createElement("div");
+            av.className = "mini-avatar";
+            av.setAttribute("aria-hidden", "true");
+            av.innerHTML = SUN_ICON;
+            row.appendChild(av);
+          }
+          var bubble = document.createElement("div");
+          bubble.className = "bubble pop";
+          bubble.innerHTML = html;
+          row.appendChild(bubble);
+          messagesEl.appendChild(row);
+          scrollToBottom();
+          return row;
+        }
+
+        function showTyping() {
+          var row = document.createElement("div");
+          row.className = "row bot";
+          row.id = "typing-row";
+          var av = document.createElement("div");
+          av.className = "mini-avatar";
+          av.setAttribute("aria-hidden", "true");
+          av.innerHTML = SUN_ICON;
+          row.appendChild(av);
+          var bubble = document.createElement("div");
+          bubble.className = "bubble typing";
+          bubble.setAttribute("aria-label", "Sol is typing");
+          bubble.innerHTML = "<span></span><span></span><span></span>";
+          row.appendChild(bubble);
+          messagesEl.appendChild(row);
+          scrollToBottom();
+        }
+
+        function hideTyping() {
+          var row = document.getElementById("typing-row");
+          if (row) row.remove();
+        }
+
+        var busy = false;
+        function respond(userText) {
+          if (busy) return;
+          busy = true;
+          showTyping();
+          var reply = botReplyFor(userText);
+          var delay = 650 + Math.min(reply.length * 1.2, 700);
+          setTimeout(function () {
+            hideTyping();
+            addMessage("bot", reply);
+            busy = false;
+            input.focus();
+          }, delay);
+        }
+
+        function send(text) {
+          var trimmed = text.trim();
+          if (!trimmed || busy) return;
+          addMessage("user", escapeHtml(trimmed));
+          input.value = "";
+          respond(trimmed);
+        }
+
+        function escapeHtml(s) {
+          return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        /* ---------------- Quick replies ---------------- */
+        var QUICK = [
+          { label: "Opening hours", q: "What are your opening hours?" },
+          { label: "Where are you located?", q: "Where are you located?" },
+          { label: "Menu highlights", q: "What are your menu highlights?" },
+          { label: "Prices", q: "What are your prices?" },
+          { label: "Vegan options", q: "Do you have vegan options?" },
+          { label: "Delivery & takeout", q: "Do you offer delivery and takeout?" },
+          { label: "Catering", q: "Do you cater events?" },
+          { label: "Reservations", q: "Can I make a reservation?" },
+          { label: "Gluten-free", q: "Do you have gluten-free options?" },
+          { label: "Contact info", q: "How can I contact you?" }
+        ];
+        QUICK.forEach(function (item) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip";
+          btn.textContent = item.label;
+          btn.addEventListener("click", function () { send(item.q); });
+          chipsEl.appendChild(btn);
+        });
+
+        /* ---------------- Wiring ---------------- */
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          send(input.value);
+        });
+
+        // Opening greeting (with a brief typing beat so it feels alive)
+        busy = true;
+        showTyping();
+        setTimeout(function () {
+          hideTyping();
+          addMessage("bot", GREETING);
+          busy = false;
+        }, 700);
+      })();
+    </script>
+  </body>
+</html>
